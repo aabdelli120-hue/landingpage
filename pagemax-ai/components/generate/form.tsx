@@ -11,6 +11,7 @@ import { Progress } from "@/components/ui/progress";
 import { Textarea } from "@/components/ui/textarea";
 import { createClient } from "@/lib/supabase/client";
 import { t } from "@/lib/i18n";
+import { GenerationScreen } from "@/components/generate/generation-screen";
 
 type Template = { slug: string; name_ar: string };
 
@@ -30,6 +31,8 @@ export function GenerateForm({
   const router = useRouter();
   const [step, setStep] = useState(1);
   const [loading, setLoading] = useState(false);
+  const [phase, setPhase] = useState<"idle" | "uploading" | "generating">("idle");
+  const [uploadProgress, setUploadProgress] = useState(0);
   const [files, setFiles] = useState<File[]>([]);
   const [form, setForm] = useState({
     productName: "",
@@ -84,10 +87,12 @@ export function GenerateForm({
       return;
     }
     setLoading(true);
+    setPhase("uploading");
+    setUploadProgress(0);
     try {
       const supabase = createClient();
       const imageUrls: string[] = [];
-      for (const file of files) {
+      for (const [index, file] of files.entries()) {
         const ext = file.name.split(".").pop() ?? "jpg";
         const path = `${workspaceId}/uploads/${crypto.randomUUID()}.${ext}`;
         const { error } = await supabase.storage.from("product-images").upload(path, file, {
@@ -97,8 +102,10 @@ export function GenerateForm({
         if (error) throw error;
         const { data } = await supabase.storage.from("product-images").createSignedUrl(path, 60 * 60 * 24);
         if (data?.signedUrl) imageUrls.push(data.signedUrl);
+        setUploadProgress(Math.round(((index + 1) / files.length) * 100));
       }
 
+      setPhase("generating");
       const response = await fetch("/api/generate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -110,6 +117,8 @@ export function GenerateForm({
       router.push(`/pages/${payload.landingPageId}`);
     } catch (error) {
       toast.error(error instanceof Error ? error.message : t("ar", "common.error"));
+      setPhase("idle");
+      setUploadProgress(0);
     } finally {
       setLoading(false);
     }
@@ -117,6 +126,7 @@ export function GenerateForm({
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
+      {phase !== "idle" ? <GenerationScreen phase={phase} uploadProgress={uploadProgress} /> : null}
       <div>
         <h1 className="text-2xl font-bold">{t("ar", "generate.title")}</h1>
         <p className="mt-1 text-sm text-slate-500">{t("ar", "generate.progress", { step })}</p>
@@ -243,7 +253,7 @@ export function GenerateForm({
           <>
             <Field label={t("ar", "generate.template")}>
               <select
-                className="h-10 w-full rounded-lg border border-[#E2E8F0] px-3 text-sm"
+                className="min-h-12 w-full rounded-lg border border-[#E2E8F0] px-3 text-sm"
                 value={form.templateSlug}
                 onChange={(e) => setForm({ ...form, templateSlug: e.target.value })}
               >
@@ -257,7 +267,7 @@ export function GenerateForm({
             </Field>
             <Field label={t("ar", "generate.locale")}>
               <select
-                className="h-10 w-full rounded-lg border border-[#E2E8F0] px-3 text-sm"
+                className="min-h-12 w-full rounded-lg border border-[#E2E8F0] px-3 text-sm"
                 value={form.locale}
                 onChange={(e) => setForm({ ...form, locale: e.target.value })}
               >
@@ -273,18 +283,18 @@ export function GenerateForm({
         ) : null}
       </div>
 
-      <div className="flex items-center justify-between">
-        <Button variant="outline" disabled={step === 1} onClick={() => setStep((s) => s - 1)}>
+      <div className="flex items-center justify-between gap-3">
+        <Button variant="outline" className="min-h-12" disabled={step === 1} onClick={() => setStep((s) => s - 1)}>
           {t("ar", "generate.back")}
         </Button>
         {step < 5 ? (
-          <Button onClick={() => setStep((s) => s + 1)}>{t("ar", "generate.next")}</Button>
+          <Button className="min-h-12" onClick={() => setStep((s) => s + 1)}>{t("ar", "generate.next")}</Button>
         ) : insufficient ? (
-          <Button asChild>
+          <Button asChild className="min-h-12">
             <a href="/billing">{t("ar", "generate.buy")}</a>
           </Button>
         ) : (
-          <Button onClick={submit} disabled={loading}>
+          <Button className="min-h-12" onClick={submit} disabled={loading}>
             {loading ? t("ar", "generate.saving") : t("ar", "generate.cta", { cost })}
           </Button>
         )}

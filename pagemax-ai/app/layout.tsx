@@ -18,15 +18,15 @@ const jakarta = Plus_Jakarta_Sans({
 
 export const metadata: Metadata = {
   title: {
-    default: "PageMax AI — أنشئ صفحة هبوط احترافية لمنتجك",
+    default: "PageMax AI — حوّل منتجك إلى صفحة هبوط تبيع",
     template: "%s | PageMax AI",
   },
   description:
-    "حوّل صور منتجك ومعلومات متجرك إلى صفحة هبوط إعلانية جاهزة لفيسبوك وإنستغرام خلال دقائق. بدون مصمم وبدون وكالة.",
+    "أدخل معلومات منتجك، ودع PageMax يحلل المنتج، يختار الهيكل المناسب، يكتب المحتوى ويبني لك صفحة هبوط احترافية جاهزة للاستخدام في إعلاناتك.",
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000"),
   openGraph: {
-    title: "PageMax AI",
-    description: "صفحات هبوط إعلانية بالذكاء الاصطناعي للتجار الجزائريين.",
+    title: "PageMax AI — أنت تعرف منتجك. نحن نعرف كيف نقدمه.",
+    description: "حوّل منتجك إلى صفحة هبوط تبيع.",
     locale: "ar_DZ",
     type: "website",
   },

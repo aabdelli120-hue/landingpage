@@ -44,3 +44,57 @@ body {
 a {
   color: inherit;
 }
+
+@keyframes pagemax-preview-scroll {
+  0%,
+  10% {
+    transform: translateY(0);
+  }
+  90%,
+  100% {
+    transform: translateY(calc(-100% + 22rem));
+  }
+}
+
+@keyframes pagemax-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+@keyframes pagemax-progress {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(250%);
+  }
+}
+
+.pagemax-preview-scroll {
+  animation: pagemax-preview-scroll 22s ease-in-out infinite;
+}
+
+.pagemax-float {
+  animation: pagemax-float 7s ease-in-out infinite;
+}
+
+.pagemax-float-delay {
+  animation-delay: 1.4s;
+}
+
+.pagemax-progress-indeterminate {
+  animation: pagemax-progress 1.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pagemax-preview-scroll,
+  .pagemax-float,
+  .pagemax-progress-indeterminate {
+    animation: none;
+  }
+}
